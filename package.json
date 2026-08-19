@@ -1,6 +1,10 @@
 {
   "name": "@tscircuit/fake-postmark",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tscircuit/fake-postmark"
+  },
   "main": "dist/bundle.js",
   "type": "module",
   "devDependencies": {
