@@ -1,16 +1,20 @@
 import { withRouteSpec } from "lib/middleware/with-winter-spec"
 import { z } from "zod"
 import type { InputForTemplatedEmail } from "lib/db/db-client"
+import {
+  emailAddressSchema,
+  emailAddressListSchema,
+} from "lib/email-address-schema"
 
 // Schema for common email fields, excluding template-specific ones (TemplateId, TemplateAlias, TemplateModel)
 // and generated ones (Subject, HtmlBody, TextBody).
 const emailBaseSchema = z.object({
-  From: z.string().email(),
-  To: z.string().email(), // Simplified to single recipient for consistency with /email
-  Cc: z.string().email().optional(),
-  Bcc: z.string().email().optional(),
+  From: emailAddressSchema,
+  To: emailAddressListSchema,
+  Cc: emailAddressListSchema.optional(),
+  Bcc: emailAddressListSchema.optional(),
   Tag: z.string().optional(),
-  ReplyTo: z.string().email().optional(),
+  ReplyTo: emailAddressListSchema.optional(),
   Headers: z
     .array(z.object({ Name: z.string(), Value: z.string() }))
     .optional(),
@@ -72,31 +76,11 @@ export default withRouteSpec({
       )
     : undefined
 
-  // Prepare the data for the database client function
-  // This explicitly constructs the object matching InputForTemplatedEmail
+  // Preserve the validated TemplateId/TemplateAlias union when storing the email.
+  const { InlineCss, ...emailDataForDb } = emailDataFromRequest
   const dbInput: InputForTemplatedEmail = {
-    From: emailDataFromRequest.From,
-    To: emailDataFromRequest.To,
-    Cc: emailDataFromRequest.Cc,
-    Bcc: emailDataFromRequest.Bcc,
-    Tag: emailDataFromRequest.Tag,
-    ReplyTo: emailDataFromRequest.ReplyTo,
+    ...emailDataForDb,
     Headers: headersRecord,
-    TrackOpens: emailDataFromRequest.TrackOpens,
-    TrackLinks: emailDataFromRequest.TrackLinks,
-    Metadata: emailDataFromRequest.Metadata,
-    Attachments: emailDataFromRequest.Attachments,
-    MessageStream: emailDataFromRequest.MessageStream,
-    TemplateModel: emailDataFromRequest.TemplateModel,
-    // TemplateId and TemplateAlias are handled by the union logic:
-    // One of them must be defined according to sendEmailWithTemplateRequestBodySchema.
-    // Pass them as they are from the request.
-    ...(emailDataFromRequest.TemplateId !== undefined && {
-      TemplateId: emailDataFromRequest.TemplateId,
-    }),
-    ...(emailDataFromRequest.TemplateAlias !== undefined && {
-      TemplateAlias: emailDataFromRequest.TemplateAlias,
-    }),
   }
 
   const storedEmail = ctx.db.addTemplatedPostmarkEmail(dbInput)

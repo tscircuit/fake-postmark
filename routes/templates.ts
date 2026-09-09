@@ -61,7 +61,7 @@ export default withRouteSpec({
   // If TemplateType is Layout, Subject should be undefined due to schema validation.
   const dbInput: NewEmailTemplate = {
     Name: templateDataFromRequest.Name,
-    Alias: templateDataFromRequest.Alias,
+    Alias: templateDataFromRequest.Alias ?? null,
     HtmlBody: templateDataFromRequest.HtmlBody,
     TextBody: templateDataFromRequest.TextBody,
     Subject:
@@ -69,7 +69,7 @@ export default withRouteSpec({
         ? templateDataFromRequest.Subject
         : undefined,
     TemplateType: templateDataFromRequest.TemplateType, // This will be "Standard" or "Layout"
-    LayoutTemplate: templateDataFromRequest.LayoutTemplate,
+    LayoutTemplate: templateDataFromRequest.LayoutTemplate ?? null,
   }
 
   const storedTemplate = ctx.db.addEmailTemplate(dbInput)
