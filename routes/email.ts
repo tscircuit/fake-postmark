@@ -1,19 +1,23 @@
 import { withRouteSpec } from "lib/middleware/with-winter-spec"
 import { z } from "zod"
 import type { NewPostmarkEmail } from "lib/db/db-client"
+import {
+  emailAddressSchema,
+  emailAddressListSchema,
+} from "lib/email-address-schema"
 
 // Schema for the request body, based on Postmark's API
 // This is a simplified version. A full implementation would be more extensive.
 const sendEmailRequestBodySchema = z.object({
-  From: z.string().email(),
-  To: z.string().email(),
-  Cc: z.string().email().optional(),
-  Bcc: z.string().email().optional(),
+  From: emailAddressSchema,
+  To: emailAddressListSchema,
+  Cc: emailAddressListSchema.optional(),
+  Bcc: emailAddressListSchema.optional(),
   Subject: z.string().optional(),
   Tag: z.string().optional(),
   HtmlBody: z.string().optional(),
   TextBody: z.string().optional(),
-  ReplyTo: z.string().email().optional(),
+  ReplyTo: emailAddressListSchema.optional(),
   Headers: z
     .array(z.object({ Name: z.string(), Value: z.string() }))
     .optional(), // Postmark expects an array of {Name: string, Value: string}

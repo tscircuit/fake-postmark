@@ -1,16 +1,20 @@
 import { withRouteSpec } from "lib/middleware/with-winter-spec"
 import { z } from "zod"
 import type { InputForTemplatedEmail } from "lib/db/db-client"
+import {
+  emailAddressSchema,
+  emailAddressListSchema,
+} from "lib/email-address-schema"
 
 // Schema for common email fields, excluding template-specific ones (TemplateId, TemplateAlias, TemplateModel)
 // and generated ones (Subject, HtmlBody, TextBody).
 const emailBaseSchema = z.object({
-  From: z.string().email(),
-  To: z.string().email(), // Simplified to single recipient for consistency with /email
-  Cc: z.string().email().optional(),
-  Bcc: z.string().email().optional(),
+  From: emailAddressSchema,
+  To: emailAddressListSchema,
+  Cc: emailAddressListSchema.optional(),
+  Bcc: emailAddressListSchema.optional(),
   Tag: z.string().optional(),
-  ReplyTo: z.string().email().optional(),
+  ReplyTo: emailAddressListSchema.optional(),
   Headers: z
     .array(z.object({ Name: z.string(), Value: z.string() }))
     .optional(),
