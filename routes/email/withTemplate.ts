@@ -72,31 +72,11 @@ export default withRouteSpec({
       )
     : undefined
 
-  // Prepare the data for the database client function
-  // This explicitly constructs the object matching InputForTemplatedEmail
+  // Preserve the validated TemplateId/TemplateAlias union when storing the email.
+  const { InlineCss, ...emailDataForDb } = emailDataFromRequest
   const dbInput: InputForTemplatedEmail = {
-    From: emailDataFromRequest.From,
-    To: emailDataFromRequest.To,
-    Cc: emailDataFromRequest.Cc,
-    Bcc: emailDataFromRequest.Bcc,
-    Tag: emailDataFromRequest.Tag,
-    ReplyTo: emailDataFromRequest.ReplyTo,
+    ...emailDataForDb,
     Headers: headersRecord,
-    TrackOpens: emailDataFromRequest.TrackOpens,
-    TrackLinks: emailDataFromRequest.TrackLinks,
-    Metadata: emailDataFromRequest.Metadata,
-    Attachments: emailDataFromRequest.Attachments,
-    MessageStream: emailDataFromRequest.MessageStream,
-    TemplateModel: emailDataFromRequest.TemplateModel,
-    // TemplateId and TemplateAlias are handled by the union logic:
-    // One of them must be defined according to sendEmailWithTemplateRequestBodySchema.
-    // Pass them as they are from the request.
-    ...(emailDataFromRequest.TemplateId !== undefined && {
-      TemplateId: emailDataFromRequest.TemplateId,
-    }),
-    ...(emailDataFromRequest.TemplateAlias !== undefined && {
-      TemplateAlias: emailDataFromRequest.TemplateAlias,
-    }),
   }
 
   const storedEmail = ctx.db.addTemplatedPostmarkEmail(dbInput)
